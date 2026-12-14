@@ -9,6 +9,13 @@ The framework applies ingestion, data quality checks, masking, lineage and publi
 In shared operations teams, every new source feed tend to get a custom pipeline with its own quality checks, PII handling
 and monitoring. This framework turns source onboarding into a reviewed config change, so every feed inherits the same controls.
 
+## Success Criteria
+- [ ] A new source needs zero new code, only a config entry
+- [ ] Every feed inherits the same quality controls: quality rules,masking, lineage,audit columns
+- [ ] Onboarding happens through a reviewed change (config PR --> CI), not a manual deploy
+- [ ] Soruce data is never silently altered: types preserve source precision and rejected rows are kept not dropped
+- [ ] A failure can be traced to which feed, which rule, and which file from the ops view.
+
 ## Demo use case
 Anti-money-laundering (AML) monitoring on IBM's synthetic AML transactions
 dataset (HI-Small, Kaggle), split into two simulated source feeds:
