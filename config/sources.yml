@@ -1,0 +1,139 @@
+# Source onboarding config — one entry per source feed.
+# Adding a new source = adding a new entry under `sources`. No code changes.
+
+framework_version: 1
+
+defaults:
+  catalog: workspace
+  schema: aml
+  landing_root: /Volumes/workspace/aml/landing
+  ops_root: /Volumes/workspace/aml/ops          # checkpoints + schema tracking (NOT inside landing)
+  bronze_prefix: bronze_
+  silver_prefix: silver_
+  timestamp_format: "yyyy/MM/dd HH:mm"
+  timezone: UTC                                  # assumption: source has no zone
+
+sources:
+  - name: card_platform
+    owner: card-ops                              # simulated
+    format: csv
+    landing_path: card_platform
+    options:
+      header: true
+    simulation:                                  # used only by the split notebook
+      payment_formats: ["Credit Card"]
+    # TODO (B3): dedup key — dataset has no transaction ID
+    columns:
+      - source: "Timestamp"
+        target: txn_ts
+        bronze_type: string
+        silver_type: timestamp
+      - source: "From Bank"
+        target: from_bank_id
+        bronze_type: string
+        silver_type: string                      # TODO: zero-pad width to match patterns file
+      - source: "Account"
+        target: from_account
+        bronze_type: string
+        silver_type: string
+      - source: "To Bank"
+        target: to_bank_id
+        bronze_type: string
+        silver_type: string
+      - source: "_rescued_data:Account_4"        # duplicate header lands in rescued data
+        target: to_account
+        bronze_type: string
+        silver_type: string
+      - source: "Amount Received"
+        target: amount_received
+        bronze_type: string
+        silver_type: decimal(22,6)
+      - source: "Receiving Currency"
+        target: receiving_currency
+        bronze_type: string
+        silver_type: string
+      - source: "Amount Paid"
+        target: amount_paid
+        bronze_type: string
+        silver_type: decimal(22,6)
+      - source: "Payment Currency"
+        target: payment_currency
+        bronze_type: string
+        silver_type: string
+      - source: "Payment Format"
+        target: payment_format
+        bronze_type: string
+        silver_type: string
+      - source: "Is Laundering"
+        target: is_laundering
+        bronze_type: string
+        silver_type: int
+
+  - name: payments_hub
+    owner: payments-ops                          # simulated
+    format: json
+    landing_path: payments_hub
+    options:
+      multiLine: false                           # one JSON object per line
+    simulation:                                  # used only by the split notebook
+      payment_formats: ["ACH", "Cash", "Wire", "Bitcoin", "Reinvestment", "Cheque"]
+      rename:                                    # raw column -> simulated JSON key
+        "Timestamp": "txnTimestamp"
+        "From Bank": "fromBankId"
+        "Account": "fromAccount"
+        "To Bank": "toBankId"
+        "Account_4": "toAccount"
+        "Amount Received": "amountReceived"
+        "Receiving Currency": "receivingCurrency"
+        "Amount Paid": "amountPaid"
+        "Payment Currency": "paymentCurrency"
+        "Payment Format": "paymentFormat"
+        "Is Laundering": "isLaundering"
+    # TODO (B3): dedup key — dataset has no transaction ID
+    columns:
+      - source: "txnTimestamp"
+        target: txn_ts
+        bronze_type: string
+        silver_type: timestamp
+      - source: "fromBankId"
+        target: from_bank_id
+        bronze_type: string
+        silver_type: string                      # TODO: zero-pad width to match patterns file
+      - source: "fromAccount"
+        target: from_account
+        bronze_type: string
+        silver_type: string
+      - source: "toBankId"
+        target: to_bank_id
+        bronze_type: string
+        silver_type: string
+      - source: "toAccount"
+        target: to_account
+        bronze_type: string
+        silver_type: string
+      - source: "amountReceived"
+        target: amount_received
+        bronze_type: string
+        silver_type: decimal(22,6)
+      - source: "receivingCurrency"
+        target: receiving_currency
+        bronze_type: string
+        silver_type: string
+      - source: "amountPaid"
+        target: amount_paid
+        bronze_type: string
+        silver_type: decimal(22,6)
+      - source: "paymentCurrency"
+        target: payment_currency
+        bronze_type: string
+        silver_type: string
+      - source: "paymentFormat"
+        target: payment_format
+        bronze_type: string
+        silver_type: string
+      - source: "isLaundering"
+        target: is_laundering
+        bronze_type: string
+        silver_type: int
+
+
