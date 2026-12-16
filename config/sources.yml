@@ -12,6 +12,7 @@ defaults:
   silver_prefix: silver_
   timestamp_format: "yyyy/MM/dd HH:mm"
   timezone: UTC                                  # assumption: source has no zone
+  schema_evolution_mode: failOnNewColumns        # AML change control: stop on unexpected fields until reviewed
 
 sources:
   - name: card_platform
